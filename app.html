@@ -14,21 +14,23 @@
     .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 20px; max-width: 420px; margin: 0 auto; }
     .btn { background: var(--navy); color: white; border: none; border-radius: 22px; height: 140px; font-size: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(26,35,126,0.18); }
     .btn:active { transform: scale(0.97); }
-    .page { display: none; padding: 0; max-width: 480px; margin: 0 auto; }
+    .page { display: none; }
     .page.active { display: block; }
-    .dash-header { background: var(--navy); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
-    .dash-header h2 { font-size: 20px; font-weight: 600; }
-    .back { background: none; border: none; color: white; font-size: 16px; cursor: pointer; }
-    .chart-card { background: white; margin: 16px; border-radius: 16px; padding: 20px; position: relative; }
-    .center-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); text-align: center; pointer-events: none; }
-    .center-label .big { font-size: 42px; font-weight: 700; color: var(--navy); }
-    .center-label .small { font-size: 13px; color: #666; }
-    .legend-item { display: flex; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
-    .icon { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 14px; font-size: 20px; }
-    .legend-text { flex: 1; }
-    .legend-text strong { display: block; font-size: 16px; }
-    .legend-text small { color: #888; font-size: 12px; }
-    .count { font-weight: 700; font-size: 20px; color: var(--navy); }
+    .dash-header { background: var(--navy); color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .dash-header h2 { font-size: 18px; font-weight: 600; }
+    .back { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+    .chart-card { background: white; margin: 12px; border-radius: 16px; padding: 20px 12px 8px; }
+    .chart-box { position: relative; width: 240px; height: 240px; margin: 0 auto; }
+    .center-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+    .center-text .num { font-size: 44px; font-weight: 700; color: var(--navy); line-height: 1; }
+    .center-text .label { font-size: 12px; color: #666; margin-top: 2px; }
+    .legend { margin-top: 8px; }
+    .item { display: flex; align-items: center; padding: 12px 8px; border-bottom: 1px solid #f2f2f2; }
+    .icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 18px; }
+    .text { flex: 1; }
+    .text strong { display: block; font-size: 15px; }
+    .text small { color: #888; font-size: 11px; }
+    .count { font-size: 18px; font-weight: 700; color: var(--navy); }
   </style>
 </head>
 <body>
@@ -46,32 +48,32 @@
 
   <div id="clockin" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>Clock In</h2><div></div></div>
-    <div style="padding:16px;"><p>Clock-in page will go here.</p></div>
+    <div style="padding:16px;">Clock-in page will go here.</div>
   </div>
-
   <div id="schedule" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>My Schedule</h2><div></div></div>
-    <div style="padding:16px;"><p>Schedule page will go here.</p></div>
+    <div style="padding:16px;">Schedule page will go here.</div>
   </div>
-
   <div id="leave" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>Apply Leave</h2><div></div></div>
-    <div style="padding:16px;"><p>Leave form will go here.</p></div>
+    <div style="padding:16px;">Leave form will go here.</div>
   </div>
 
   <div id="dashboard" class="page">
     <div class="dash-header">
       <button class="back" onclick="showPage('home')">←</button>
       <h2>Today's Attendance</h2>
-      <div>📅</div>
+      <div style="font-size: 22px;">📅</div>
     </div>
     <div class="chart-card">
-      <canvas id="donut"></canvas>
-      <div class="center-label">
-        <div class="big" id="totalNum">0</div>
-        <div class="small">Total Employees</div>
+      <div class="chart-box">
+        <canvas id="donut"></canvas>
+        <div class="center-text">
+          <div class="num" id="totalNum">0</div>
+          <div class="label">Total Employees</div>
+        </div>
       </div>
-      <div id="legend"></div>
+      <div class="legend" id="legend"></div>
     </div>
   </div>
 
@@ -79,7 +81,7 @@
     function showPage(id) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      if (id === 'dashboard') setTimeout(renderChart, 100);
+      if (id === 'dashboard') setTimeout(renderChart, 50);
     }
 
     const sample = [
@@ -90,8 +92,8 @@
     ];
     const colors = { "On time": "#43a047", "Late": "#fb8c00", "Sick Leave": "#1e88e5", "No Show": "#8e24aa" };
     const icons = {
-      "On time": { bg: "#e8f5e9", emoji: "✓" },
-      "Late": { bg: "#fff3e0", emoji: "⏰" },
+      "On time": { bg: "#e8f5e9", emoji: "✅" },
+      "Late": { bg: "#fff3e0", emoji: "🕐" },
       "Sick Leave": { bg: "#e3f2fd", emoji: "💙" },
       "No Show": { bg: "#f3e5f5", emoji: "👤" }
     };
@@ -112,15 +114,14 @@
       document.getElementById('totalNum').textContent = total;
 
       if (chart) chart.destroy();
-      const ctx = document.getElementById('donut').getContext('2d');
-      chart = new Chart(ctx, {
+      chart = new Chart(document.getElementById('donut'), {
         type: 'doughnut',
         data: {
           labels,
-          datasets: [{ data: values, backgroundColor: labels.map(l => colors[l]), borderWidth: 0 }]
+          datasets: [{ data: values, backgroundColor: labels.map(l => colors[l]), borderWidth: 2, borderColor: '#fff' }]
         },
         options: {
-          cutout: '70%',
+          cutout: '58%',
           plugins: { legend: { display: false }, tooltip: { enabled: false } },
           responsive: true,
           maintainAspectRatio: true
@@ -128,9 +129,9 @@
       });
 
       document.getElementById('legend').innerHTML = labels.map(l => `
-        <div class="legend-item">
+        <div class="item">
           <div class="icon" style="background:${icons[l].bg}">${icons[l].emoji}</div>
-          <div class="legend-text">
+          <div class="text">
             <strong>${l}</strong>
             <small>${descriptions[l]}</small>
           </div>
