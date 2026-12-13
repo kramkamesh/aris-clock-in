@@ -5,34 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>aris</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <style>
-    :root { --navy: #1a237e; }
+    :root { --aris: #2B2E7B; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f7fa; min-height: 100vh; }
     .header { background: white; padding: 32px 20px 16px; text-align: center; }
     .logo-img { width: 180px; height: auto; }
     .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 20px; max-width: 420px; margin: 0 auto; }
-    .btn { background: var(--navy); color: white; border: none; border-radius: 22px; height: 140px; font-size: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(26,35,126,0.18); }
+    .btn { background: var(--aris); color: white; border: none; border-radius: 22px; height: 140px; font-size: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(43,46,123,0.18); }
     .btn:active { transform: scale(0.97); }
     .page { display: none; }
     .page.active { display: block; }
-    .dash-header { background: var(--navy); color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .dash-header { background: var(--aris); color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
     .dash-header h2 { font-size: 18px; font-weight: 600; }
     .back { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
-    .chart-card { background: white; margin: 12px; border-radius: 16px; padding: 16px 12px 8px; }
-    .date-label { text-align: center; color: #555; font-size: 14px; margin-bottom: 8px; }
-    .chart-box { position: relative; width: 240px; height: 240px; margin: 0 auto; }
+    .chart-card { background: white; margin: 12px; border-radius: 16px; padding: 16px 12px 12px; }
+    .date-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px 12px; color: #444; font-size: 14px; }
+    .date-row img { width: 18px; height: 18px; }
+    .chart-box { position: relative; width: 260px; height: 260px; margin: 0 auto; }
     .center-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
-    .center-text .num { font-size: 44px; font-weight: 700; color: var(--navy); line-height: 1; }
-    .center-text .label { font-size: 12px; color: #666; margin-top: 2px; }
-    .legend { margin-top: 8px; }
-    .item { display: flex; align-items: center; padding: 12px 8px; border-bottom: 1px solid #f2f2f2; }
-    .icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
-    .icon img { width: 22px; height: 22px; }
+    .center-text .num { font-size: 48px; font-weight: 700; color: var(--aris); line-height: 1; }
+    .center-text .label { font-size: 13px; color: #666; margin-top: 4px; }
+    .legend { margin-top: 4px; }
+    .item { display: flex; align-items: center; padding: 14px 8px; border-bottom: 1px solid #f0f0f0; }
+    .icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 14px; }
+    .icon img { width: 26px; height: 26px; }
     .text { flex: 1; }
-    .text strong { display: block; font-size: 15px; }
-    .text small { color: #888; font-size: 11px; }
-    .count { font-size: 18px; font-weight: 700; color: var(--navy); }
+    .text strong { display: block; font-size: 16px; }
+    .text small { color: #888; font-size: 12px; }
+    .count { font-size: 20px; font-weight: 700; color: var(--aris); }
+    .footer { background: var(--aris); color: white; padding: 14px 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; margin-top: 8px; }
+    .footer .lines { line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -68,7 +72,10 @@
       <img src="icon-calendar.svg" width="22" height="22">
     </div>
     <div class="chart-card">
-      <div class="date-label" id="todayDate"></div>
+      <div class="date-row">
+        <img src="icon-calendar.svg" alt="">
+        <span id="todayDate"></span>
+      </div>
       <div class="chart-box">
         <canvas id="donut"></canvas>
         <div class="center-text">
@@ -77,6 +84,13 @@
         </div>
       </div>
       <div class="legend" id="legend"></div>
+    </div>
+    <div class="footer">
+      <div style="font-size:20px;">🛡️</div>
+      <div class="lines">
+        Data is updated in real time.<br>
+        Last updated: <span id="lastUpdated"></span>
+      </div>
     </div>
   </div>
 
@@ -118,13 +132,14 @@
 
       const now = new Date();
       document.getElementById('todayDate').textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('lastUpdated').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
       if (chart) chart.destroy();
-      const ctx = document.getElementById('donut');
-      chart = new Chart(ctx, {
+      Chart.register(ChartDataLabels);
+      chart = new Chart(document.getElementById('donut'), {
         type: 'doughnut',
         data: {
-          labels: labels,
+          labels,
           datasets: [{
             data: values,
             backgroundColor: labels.map(l => colors[l]),
@@ -133,8 +148,16 @@
           }]
         },
         options: {
-          cutout: '55%',
-          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 12 },
+              formatter: (v) => Math.round(v / total * 100) + '%'
+            }
+          },
           responsive: true,
           maintainAspectRatio: true
         }
