@@ -32,9 +32,9 @@
     .icon { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 14px; }
     .icon img { width: 26px; height: 26px; }
     .text { flex: 1; }
-    .text strong { display: block; font-size: 16px; }
-    .text small { color: #888; font-size: 12px; }
-    .count { font-size: 20px; font-weight: 700; color: var(--aris); }
+    .text strong { display: block; font-size: 18px; }
+    .text small { color: #888; font-size: 14px; }
+    .count { font-size: 24px; font-weight: 700; color: var(--aris); }
     .footer { background: var(--aris); color: white; padding: 14px 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; margin-top: 8px; }
     .footer .lines { line-height: 1.4; }
   </style>
@@ -153,7 +153,7 @@
             tooltip: { enabled: false },
             datalabels: {
               color: '#ffffff',
-              font: { weight: 'bold', size: 13 },
+              font: { weight: 'bold', size: 15 },
               formatter: (value) => {
                 const pct = Math.round(value / total * 100);
                 return pct + '%';
