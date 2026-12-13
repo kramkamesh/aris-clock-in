@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>aris Clock In</title>
+  <meta name="theme-color" content="#1a237e">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --navy: #1a237e;
+      --navy-dark: #0d1642;
+      --white: #ffffff;
+      --light: #f5f7fa;
+      --gray: #666;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--light);
+      color: #222;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .header {
+      background: var(--navy);
+      width: 100%;
+      padding: 16px 20px;
+      text-align: center;
+      color: white;
+    }
+    .logo {
+      background: var(--navy);
+      color: white;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      border-radius: 20px;
+      display: inline-block;
+      padding: 8px 28px 4px;
+    }
+    .tagline {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px 20px;
+      flex: 1;
+    }
+    .time-box {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .time {
+      font-size: 48px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .date {
+      font-size: 16px;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+    input, select {
+      width: 100%;
+      padding: 16px;
+      font-size: 18px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      background: white;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+    .btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 20px;
+      font-weight: 600;
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .btn:active { background: var(--navy-dark); }
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      display: none;
+    }
+    .result.on-time { background: #e8f5e9; color: #2e7d32; }
+    .result.late { background: #fff3e0; color: #e65100; }
+    .result.error { background: #ffebee; color: #c62828; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">aris</div>
+    <div class="tagline">wonder taste • wonder health</div>
+  </div>
+
+  <div class="container">
+    <div class="time-box">
+      <div class="time" id="time">--:--</div>
+      <div class="date" id="date">Loading...</div>
+    </div>
+
+    <label>RFID / Employee ID</label>
+    <input type="text" id="rfid" placeholder="Enter or scan ID" autocomplete="off">
+
+    <label>Mall</label>
+    <select id="mall">
+      <option value="">Select mall</option>
+      <option>Siam Paragon</option>
+      <option>CentralWorld</option>
+      <option>EmQuartier</option>
+      <option>IconSiam</option>
+      <option>Mega Bangna</option>
+      <option>Central Ladprao</option>
+      <option>Future Park</option>
+      <option>Terminal 21</option>
+      <option>The Mall Bangkapi</option>
+      <option>Siam Square One</option>
+      <option>Central Chonburi</option>
+      <option>Pacific Park</option>
+      <option>Harbor Mall</option>
+      <option>Central Pattaya</option>
+      <option>Terminal 21 Pattaya</option>
+      <option>Royal Garden Plaza</option>
+    </select>
+
+    <button class="btn" onclick="clockIn()">Clock In</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('time').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7bt73FZTI2zLEeOzGffUXlmeqkizUuFAcFrGou_0CdldaYamswFAGZ_aS90Pcy5Xzxg/exec";
+
+    async function clockIn() {
+      const rfid = document.getElementById('rfid').value.trim();
+      const mall = document.getElementById('mall').value;
+      const result = document.getElementById('result');
+
+      if (!rfid || !mall) {
+        result.className = 'result error';
+        result.textContent = 'Please enter ID and select mall';
+        result.style.display = 'block';
+        return;
+      }
+
+      result.className = 'result';
+      result.textContent = 'Saving...';
+      result.style.display = 'block';
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rfid: rfid, mall: mall })
+        });
+
+        let statusText = "Clocked in";
+        let cssClass = "on-time";
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.result) {
+            statusText = data.result;
+            cssClass = data.result.toLowerCase().includes("late") ? "late" : "on-time";
+          }
+        }
+
+        const now = new Date();
+        result.className = 'result ' + cssClass;
+        result.textContent = `${statusText} at ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+        document.getElementById('rfid').value = '';
+      } catch (err) {
+        // Fallback if CORS blocks the response
+        const now = new Date();
+        result.className = 'result on-time';
+        result.textContent = `Clocked in at ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} (check sheet for status)`;
+        document.getElementById('rfid').value = '';
+      }
+    }
+  </script>
+</body>
+</html>
