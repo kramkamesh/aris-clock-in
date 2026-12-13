@@ -98,7 +98,14 @@
   </div>
   <div id="schedule" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>My Schedule</h2><div></div></div>
-    <div style="padding:16px;">Schedule page will go here.</div>
+    <div class="schedule-card">
+      <div class="week-nav">
+        <button onclick="changeWeek(-1)">‹</button>
+        <div class="week-label" id="weekLabel">This Week</div>
+        <button onclick="changeWeek(1)">›</button>
+      </div>
+      <div id="scheduleList"></div>
+    </div>
   </div>
   <div id="leave" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>Apply Leave</h2><div></div></div>
