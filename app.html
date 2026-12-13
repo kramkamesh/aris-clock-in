@@ -21,7 +21,7 @@
     .dash-header h2 { font-size: 18px; font-weight: 600; }
     .back { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
     .chart-card { background: white; margin: 12px; border-radius: 16px; padding: 16px 12px 12px; }
-    .date-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px 12px; color: #444; font-size: 14px; }
+    .date-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px 12px; color: #444; font-size: 15px; }
     .date-row img { width: 18px; height: 18px; }
     .chart-box { position: relative; width: 260px; height: 260px; margin: 0 auto; }
     .center-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
@@ -143,19 +143,22 @@
           datasets: [{
             data: values,
             backgroundColor: labels.map(l => colors[l]),
-            borderWidth: 3,
-            borderColor: '#ffffff'
+            borderWidth: 0
           }]
         },
         options: {
-          cutout: '62%',
+          cutout: '58%',
           plugins: {
             legend: { display: false },
             tooltip: { enabled: false },
             datalabels: {
-              color: '#fff',
-              font: { weight: 'bold', size: 12 },
-              formatter: (v) => Math.round(v / total * 100) + '%'
+              color: '#ffffff',
+              font: { weight: 'bold', size: 13 },
+              formatter: (value) => {
+                const pct = Math.round(value / total * 100);
+                return pct + '%';
+              },
+              display: true
             }
           },
           responsive: true,
