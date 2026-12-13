@@ -113,7 +113,11 @@
       const total = values.reduce((a, b) => a + b, 0);
       document.getElementById('totalNum').textContent = total;
 
+      const now = new Date();
+      document.getElementById('todayDate').textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
       if (chart) chart.destroy();
+      Chart.register(ChartDataLabels);
       chart = new Chart(document.getElementById('donut'), {
         type: 'doughnut',
         data: {
@@ -122,7 +126,15 @@
         },
         options: {
           cutout: '58%',
-          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false },
+            datalabels: {
+              color: '#fff',
+              font: { weight: 'bold', size: 11 },
+              formatter: (v) => Math.round(v / total * 100) + '%'
+            }
+          },
           responsive: true,
           maintainAspectRatio: true
         }
