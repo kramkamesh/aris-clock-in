@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>aris Attendance Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --navy: #1a237e; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f7fa; color: #222; }
+    .header { background: var(--navy); color: white; padding: 16px 24px; text-align: center; }
+    .header h1 { font-size: 22px; font-weight: 600; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+    .chart-box { background: white; border-radius: 16px; padding: 24px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 40px; }
+    .legend { min-width: 220px; }
+    .legend-item { display: flex; align-items: center; margin: 12px 0; font-size: 16px; cursor: pointer; }
+    .legend-item:hover { opacity: 0.8; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; margin-right: 10px; }
+    .count { margin-left: auto; font-weight: 600; }
+    .table-box { background: white; border-radius: 16px; padding: 20px; display: none; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: var(--navy); color: white; padding: 12px; text-align: left; }
+    td { padding: 12px; border-bottom: 1px solid #eee; }
+    .ontime { color: #2e7d32; font-weight: 600; }
+    .late { color: #e65100; font-weight: 600; }
+    .sick { color: #1565c0; font-weight: 600; }
+    .noshow { color: #c62828; font-weight: 600; }
+    .filters { margin-bottom: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .filters button, .filters select { padding: 8px 16px; border-radius: 8px; border: 1px solid #ddd; background: white; cursor: pointer; }
+    .filters button.active { background: var(--navy); color: white; }
+    @media (max-width: 600px) {
+      .chart-box { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Today's Attendance</h1>
+  </div>
+
+  <div class="container">
+    <div class="filters">
+      <button class="active" onclick="filterPeriod('today')">Today</button>
+      <button onclick="filterPeriod('week')">This Week</button>
+      <button onclick="filterPeriod('month')">This Month</button>
+    </div>
+
+    <div class="chart-box">
+      <canvas id="donut" width="280" height="280"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="table-box" id="tableBox">
+      <h3 id="tableTitle" style="margin-bottom: 12px; color: var(--navy);"></h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Name</th>
+            <th>Region</th>
+            <th>Mall</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // Replace with your Apps Script web app URL that returns JSON
+    const DATA_URL = "YOUR_APPS_SCRIPT_URL_HERE";
+
+    let allData = [];
+    let chart;
+
+    async function loadData() {
+      // For demo, use sample structure. Replace with real fetch when ready.
+      // const res = await fetch(DATA_URL);
+      // allData = await res.json();
+      
+      // Temporary sample so the page works immediately
+      allData = [
+        { time: "10:05", name: "Somchai Dee", region: "Bangkok", mall: "Siam Paragon", status: "On time", date: "2026-12-13" },
+        { time: "14:22", name: "Nok K.", region: "Bangkok", mall: "IconSiam", status: "Late", date: "2026-12-13" },
+        { time: "-", name: "Mint C.", region: "Bangkok", mall: "Future Park", status: "No Show", date: "2026-12-13" },
+        { time: "-", name: "John Smith", region: "Bangkok", mall: "Mega Bangna", status: "Sick Leave", date: "2026-12-13" },
+        { time: "11:02", name: "Toon K.", region: "Bangkok", mall: "CentralWorld", status: "On time", date: "2026-12-13" }
+      ];
+      render("today");
+    }
+
+    function filterPeriod(period) {
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      render(period);
+    }
+
+    function render(period) {
+      const counts = { "On time": 0, "Late": 0, "Sick Leave": 0, "No Show": 0 };
+      allData.forEach(r => counts[r.status] = (counts[r.status] || 0) + 1);
+
+      const labels = Object.keys(counts);
+      const values = Object.values(counts);
+      const colors = ["#2e7d32", "#e65100", "#1565c0", "#c62828"];
+
+      if (chart) chart.destroy();
+      chart = new Chart(document.getElementById('donut'), {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{ data: values, backgroundColor: colors, borderWidth: 0 }]
+        },
+        options: {
+          cutout: '65%',
+          plugins: { legend: { display: false } },
+          onClick: (e, elements) => {
+            if (elements.length) {
+              const status = labels[elements[0].index];
+              showTable(status);
+            }
+          }
+        }
+      });
+
+      const legend = document.getElementById('legend');
+      legend.innerHTML = labels.map((l, i) => `
+        <div class="legend-item" onclick="showTable('${l}')">
+          <div class="dot" style="background:${colors[i]}"></div>
+          <span>${l}</span>
+          <span class="count">${values[i]}</span>
+        </div>
+      `).join('');
+    }
+
+    function showTable(status) {
+      const filtered = allData.filter(r => r.status === status);
+      document.getElementById('tableTitle').textContent = status + " (" + filtered.length + ")";
+      document.getElementById('tableBody').innerHTML = filtered.map(r => `
+        <tr>
+          <td>${r.time}</td>
+          <td>${r.name}</td>
+          <td>${r.region}</td>
+          <td>${r.mall}</td>
+          <td class="${r.status.toLowerCase().replace(' ', '')}">${r.status}</td>
+        </tr>
+      `).join('');
+      document.getElementById('tableBox').style.display = 'block';
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
