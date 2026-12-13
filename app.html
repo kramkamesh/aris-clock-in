@@ -10,19 +10,18 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f7fa; min-height: 100vh; }
     .header { background: white; padding: 32px 20px 16px; text-align: center; }
-    .logo-box { background: var(--navy); color: white; border-radius: 28px; display: inline-block; padding: 18px 36px 10px; }
-    .logo { font-size: 42px; font-weight: 700; letter-spacing: -1px; }
-    .tagline { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+    .logo-img { width: 180px; height: auto; }
     .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 24px 20px; max-width: 420px; margin: 0 auto; }
     .btn { background: var(--navy); color: white; border: none; border-radius: 22px; height: 140px; font-size: 20px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(26,35,126,0.18); }
     .btn:active { transform: scale(0.97); }
-    .page { display: none; padding: 16px; max-width: 480px; margin: 0 auto; }
+    .page { display: none; padding: 0; max-width: 480px; margin: 0 auto; }
     .page.active { display: block; }
-    .back { background: none; border: none; color: var(--navy); font-size: 16px; margin-bottom: 16px; cursor: pointer; }
-    h2 { color: var(--navy); margin-bottom: 16px; }
-    .chart-wrap { background: white; border-radius: 16px; padding: 20px; }
-    .center-label { text-align: center; margin-top: -125px; margin-bottom: 100px; pointer-events: none; }
-    .center-label .big { font-size: 36px; font-weight: 700; color: var(--navy); }
+    .dash-header { background: var(--navy); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .dash-header h2 { font-size: 20px; font-weight: 600; }
+    .back { background: none; border: none; color: white; font-size: 16px; cursor: pointer; }
+    .chart-card { background: white; margin: 16px; border-radius: 16px; padding: 20px; position: relative; }
+    .center-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); text-align: center; pointer-events: none; }
+    .center-label .big { font-size: 42px; font-weight: 700; color: var(--navy); }
     .center-label .small { font-size: 13px; color: #666; }
     .legend-item { display: flex; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0f0f0; }
     .icon { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 14px; font-size: 20px; }
@@ -35,10 +34,7 @@
 <body>
   <div id="home" class="page active">
     <div class="header">
-      <div class="logo-box">
-        <div class="logo">aris</div>
-        <div class="tagline">wonder taste • wonder health</div>
-      </div>
+      <img src="aris_logo.svg" alt="aris" class="logo-img">
     </div>
     <div class="menu">
       <button class="btn" onclick="showPage('clockin')">Clock In</button>
@@ -49,28 +45,28 @@
   </div>
 
   <div id="clockin" class="page">
-    <button class="back" onclick="showPage('home')">← Back</button>
-    <h2>Clock In</h2>
-    <p>Clock-in page will go here.</p>
+    <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>Clock In</h2><div></div></div>
+    <div style="padding:16px;"><p>Clock-in page will go here.</p></div>
   </div>
 
   <div id="schedule" class="page">
-    <button class="back" onclick="showPage('home')">← Back</button>
-    <h2>My Schedule</h2>
-    <p>Schedule page will go here.</p>
+    <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>My Schedule</h2><div></div></div>
+    <div style="padding:16px;"><p>Schedule page will go here.</p></div>
   </div>
 
   <div id="leave" class="page">
-    <button class="back" onclick="showPage('home')">← Back</button>
-    <h2>Apply Leave</h2>
-    <p>Leave form will go here.</p>
+    <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>Apply Leave</h2><div></div></div>
+    <div style="padding:16px;"><p>Leave form will go here.</p></div>
   </div>
 
   <div id="dashboard" class="page">
-    <button class="back" onclick="showPage('home')">← Back</button>
-    <h2>Today's Attendance</h2>
-    <div class="chart-wrap">
-      <canvas id="donut" width="220" height="220"></canvas>
+    <div class="dash-header">
+      <button class="back" onclick="showPage('home')">←</button>
+      <h2>Today's Attendance</h2>
+      <div>📅</div>
+    </div>
+    <div class="chart-card">
+      <canvas id="donut"></canvas>
       <div class="center-label">
         <div class="big" id="totalNum">0</div>
         <div class="small">Total Employees</div>
@@ -83,27 +79,27 @@
     function showPage(id) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      if (id === 'dashboard') renderChart();
+      if (id === 'dashboard') setTimeout(renderChart, 100);
     }
 
     const sample = [
-      { status: "On time" }, { status: "On time" }, { status: "On time" }, { status: "On time" },
+      { status: "On time" }, { status: "On time" }, { status: "On time" }, { status: "On time" }, { status: "On time" },
       { status: "Late" }, { status: "Late" },
       { status: "Sick Leave" },
       { status: "No Show" }
     ];
-    const colors = { "On time": "#2e7d32", "Late": "#e65100", "Sick Leave": "#43a047", "No Show": "#e53935" };
+    const colors = { "On time": "#43a047", "Late": "#fb8c00", "Sick Leave": "#1e88e5", "No Show": "#8e24aa" };
     const icons = {
-      "On time": { bg: "#e3f2fd", emoji: "⏱️" },
-      "Late": { bg: "#fff8e1", emoji: "⏰" },
-      "Sick Leave": { bg: "#e8f5e9", emoji: "🍃" },
-      "No Show": { bg: "#fce4ec", emoji: "👤" }
+      "On time": { bg: "#e8f5e9", emoji: "✓" },
+      "Late": { bg: "#fff3e0", emoji: "⏰" },
+      "Sick Leave": { bg: "#e3f2fd", emoji: "💙" },
+      "No Show": { bg: "#f3e5f5", emoji: "👤" }
     };
     const descriptions = {
-      "On time": "Checked in on time",
+      "On time": "Checked in on or before shift",
       "Late": "Checked in after shift start",
-      "Sick Leave": "Approved leave",
-      "No Show": "No clock-in and no leave"
+      "Sick Leave": "Approved leave due to illness",
+      "No Show": "Not checked in and no leave recorded"
     };
     let chart;
 
@@ -116,13 +112,19 @@
       document.getElementById('totalNum').textContent = total;
 
       if (chart) chart.destroy();
-      chart = new Chart(document.getElementById('donut'), {
+      const ctx = document.getElementById('donut').getContext('2d');
+      chart = new Chart(ctx, {
         type: 'doughnut',
         data: {
           labels,
           datasets: [{ data: values, backgroundColor: labels.map(l => colors[l]), borderWidth: 0 }]
         },
-        options: { cutout: '68%', plugins: { legend: { display: false } } }
+        options: {
+          cutout: '70%',
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          responsive: true,
+          maintainAspectRatio: true
+        }
       });
 
       document.getElementById('legend').innerHTML = labels.map(l => `
