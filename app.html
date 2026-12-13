@@ -178,6 +178,48 @@
       document.getElementById('rfidInput').value = '';
     }
 
+    let currentWeekOffset = 0;
+
+    function changeWeek(dir) {
+      currentWeekOffset += dir;
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      const sampleShifts = [
+        { day: 'Mon', mall: 'Siam Paragon', time: '10:00 – 18:00' },
+        { day: 'Tue', mall: 'Siam Paragon', time: '10:00 – 18:00' },
+        { day: 'Wed', mall: 'IconSiam', time: '11:00 – 19:00' },
+        { day: 'Thu', mall: 'Siam Paragon', time: '10:00 – 18:00' },
+        { day: 'Fri', mall: 'EmQuartier', time: '12:00 – 20:00' },
+        { day: 'Sat', mall: 'Off', time: '' },
+        { day: 'Sun', mall: 'Off', time: '' }
+      ];
+      const now = new Date();
+      const weekStart = new Date(now);
+      weekStart.setDate(now.getDate() - now.getDay() + 1 + (currentWeekOffset * 7));
+      document.getElementById('weekLabel').textContent = currentWeekOffset === 0 ? 'This Week' : 
+        weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' Week';
+
+      document.getElementById('scheduleList').innerHTML = sampleShifts.map(s => `
+        <div class="shift-item">
+          <div class="shift-day">${s.day}</div>
+          <div class="shift-info">
+            <strong>${s.mall}</strong>
+            ${s.time ? '<small>' + s.time + '</small>' : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'dashboard') setTimeout(renderChart, 100);
+      if (id === 'clockin') startClock();
+      if (id === 'schedule') renderSchedule();
+    }
+
     const sample = [
       { status: "On time" }, { status: "On time" }, { status: "On time" }, { status: "On time" }, { status: "On time" },
       { status: "Late" }, { status: "Late" },
