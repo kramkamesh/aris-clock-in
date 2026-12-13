@@ -35,8 +35,15 @@
     .text strong { display: block; font-size: 18px; }
     .text small { color: #888; font-size: 14px; }
     .count { font-size: 24px; font-weight: 700; color: var(--aris); }
-    .footer { background: var(--aris); color: white; padding: 14px 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; margin-top: 8px; }
-    .footer .lines { line-height: 1.4; }
+    .clock-card { background: white; margin: 16px; border-radius: 16px; padding: 24px 20px; }
+    .time-display { text-align: center; margin-bottom: 24px; }
+    .time-display .big-time { font-size: 48px; font-weight: 700; color: var(--aris); }
+    .time-display .date-small { color: #666; font-size: 15px; margin-top: 4px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 14px; color: #444; margin-bottom: 6px; font-weight: 500; }
+    .form-group input, .form-group select { width: 100%; padding: 14px; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; }
+    .clock-btn { width: 100%; background: var(--aris); color: white; border: none; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: 600; margin-top: 8px; cursor: pointer; }
+    .result-msg { margin-top: 16px; padding: 14px; border-radius: 12px; text-align: center; display: none; font-weight: 500; }
   </style>
 </head>
 <body>
@@ -54,7 +61,40 @@
 
   <div id="clockin" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>Clock In</h2><div></div></div>
-    <div style="padding:16px;">Clock-in page will go here.</div>
+    <div class="clock-card">
+      <div class="time-display">
+        <div class="big-time" id="liveTime">--:--</div>
+        <div class="date-small" id="liveDate">--</div>
+      </div>
+      <div class="form-group">
+        <label>RFID / Employee ID</label>
+        <input type="text" id="rfidInput" placeholder="Enter or scan ID">
+      </div>
+      <div class="form-group">
+        <label>Mall</label>
+        <select id="mallSelect">
+          <option value="">Select mall</option>
+          <option>Siam Paragon</option>
+          <option>CentralWorld</option>
+          <option>EmQuartier</option>
+          <option>IconSiam</option>
+          <option>Mega Bangna</option>
+          <option>Central Ladprao</option>
+          <option>Future Park</option>
+          <option>Terminal 21</option>
+          <option>The Mall Bangkapi</option>
+          <option>Siam Square One</option>
+          <option>Central Chonburi</option>
+          <option>Pacific Park</option>
+          <option>Harbor Mall</option>
+          <option>Central Pattaya</option>
+          <option>Terminal 21 Pattaya</option>
+          <option>Royal Garden Plaza</option>
+        </select>
+      </div>
+      <button class="clock-btn" onclick="doClockIn()">Clock In</button>
+      <div class="result-msg" id="clockResult"></div>
+    </div>
   </div>
   <div id="schedule" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>My Schedule</h2><div></div></div>
@@ -99,6 +139,36 @@
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       if (id === 'dashboard') setTimeout(renderChart, 100);
+      if (id === 'clockin') startClock();
+    }
+
+    function startClock() {
+      function update() {
+        const now = new Date();
+        document.getElementById('liveTime').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('liveDate').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    function doClockIn() {
+      const rfid = document.getElementById('rfidInput').value.trim();
+      const mall = document.getElementById('mallSelect').value;
+      const result = document.getElementById('clockResult');
+      if (!rfid || !mall) {
+        result.style.display = 'block';
+        result.style.background = '#ffebee';
+        result.style.color = '#c62828';
+        result.textContent = 'Please enter ID and select mall';
+        return;
+      }
+      const now = new Date();
+      result.style.display = 'block';
+      result.style.background = '#e8f5e9';
+      result.style.color = '#2e7d32';
+      result.textContent = 'Clocked in at ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('rfidInput').value = '';
     }
 
     const sample = [
