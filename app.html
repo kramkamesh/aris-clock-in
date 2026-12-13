@@ -19,14 +19,16 @@
     .dash-header { background: var(--navy); color: white; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
     .dash-header h2 { font-size: 18px; font-weight: 600; }
     .back { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
-    .chart-card { background: white; margin: 12px; border-radius: 16px; padding: 20px 12px 8px; }
+    .chart-card { background: white; margin: 12px; border-radius: 16px; padding: 16px 12px 8px; }
+    .date-label { text-align: center; color: #555; font-size: 14px; margin-bottom: 8px; }
     .chart-box { position: relative; width: 240px; height: 240px; margin: 0 auto; }
     .center-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
     .center-text .num { font-size: 44px; font-weight: 700; color: var(--navy); line-height: 1; }
     .center-text .label { font-size: 12px; color: #666; margin-top: 2px; }
     .legend { margin-top: 8px; }
     .item { display: flex; align-items: center; padding: 12px 8px; border-bottom: 1px solid #f2f2f2; }
-    .icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 18px; }
+    .icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; }
+    .icon img { width: 22px; height: 22px; }
     .text { flex: 1; }
     .text strong { display: block; font-size: 15px; }
     .text small { color: #888; font-size: 11px; }
@@ -63,9 +65,10 @@
     <div class="dash-header">
       <button class="back" onclick="showPage('home')">←</button>
       <h2>Today's Attendance</h2>
-      <div style="font-size: 22px;">📅</div>
+      <img src="icon-calendar.svg" width="22" height="22">
     </div>
     <div class="chart-card">
+      <div class="date-label" id="todayDate"></div>
       <div class="chart-box">
         <canvas id="donut"></canvas>
         <div class="center-text">
@@ -81,7 +84,7 @@
     function showPage(id) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-      if (id === 'dashboard') setTimeout(renderChart, 50);
+      if (id === 'dashboard') setTimeout(renderChart, 100);
     }
 
     const sample = [
@@ -117,24 +120,21 @@
       document.getElementById('todayDate').textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
       if (chart) chart.destroy();
-      Chart.register(ChartDataLabels);
-      chart = new Chart(document.getElementById('donut'), {
+      const ctx = document.getElementById('donut');
+      chart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels,
-          datasets: [{ data: values, backgroundColor: labels.map(l => colors[l]), borderWidth: 2, borderColor: '#fff' }]
+          labels: labels,
+          datasets: [{
+            data: values,
+            backgroundColor: labels.map(l => colors[l]),
+            borderWidth: 3,
+            borderColor: '#ffffff'
+          }]
         },
         options: {
-          cutout: '58%',
-          plugins: {
-            legend: { display: false },
-            tooltip: { enabled: false },
-            datalabels: {
-              color: '#fff',
-              font: { weight: 'bold', size: 11 },
-              formatter: (v) => Math.round(v / total * 100) + '%'
-            }
-          },
+          cutout: '55%',
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
           responsive: true,
           maintainAspectRatio: true
         }
@@ -142,7 +142,7 @@
 
       document.getElementById('legend').innerHTML = labels.map(l => `
         <div class="item">
-          <div class="icon" style="background:${icons[l].bg}">${icons[l].emoji}</div>
+          <div class="icon" style="background:${icons[l].bg}"><img src="${icons[l].img}"></div>
           <div class="text">
             <strong>${l}</strong>
             <small>${descriptions[l]}</small>
