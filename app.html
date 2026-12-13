@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>aris</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root { --navy: #1a237e; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -18,6 +19,12 @@
     .page.active { display: block; }
     .back { background: none; border: none; color: var(--navy); font-size: 16px; margin-bottom: 16px; cursor: pointer; }
     h2 { color: var(--navy); margin-bottom: 16px; }
+    .chart-wrap { background: white; border-radius: 16px; padding: 16px; text-align: center; }
+    .legend { margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; }
+    .legend-item span { flex: 1; text-align: left; }
+    .count { font-weight: 600; }
   </style>
 </head>
 <body>
@@ -60,13 +67,52 @@
   <div id="dashboard" class="page">
     <button class="back" onclick="showPage('home')">← Back</button>
     <h2>Today's Attendance</h2>
-    <p>Donut chart and details will go here.</p>
+    <div class="chart-wrap">
+      <canvas id="donut" width="220" height="220"></canvas>
+      <div class="legend" id="legend"></div>
+    </div>
   </div>
 
   <script>
     function showPage(id) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      if (id === 'dashboard') renderChart();
+    }
+
+    const sample = [
+      { status: "On time" }, { status: "On time" }, { status: "On time" }, { status: "On time" },
+      { status: "Late" }, { status: "Late" },
+      { status: "Sick Leave" },
+      { status: "No Show" }
+    ];
+    const colors = { "On time": "#2e7d32", "Late": "#e65100", "Sick Leave": "#1565c0", "No Show": "#c62828" };
+    let chart;
+
+    function renderChart() {
+      const counts = {};
+      sample.forEach(r => counts[r.status] = (counts[r.status] || 0) + 1);
+      const labels = Object.keys(counts);
+      const values = labels.map(l => counts[l]);
+
+      if (chart) chart.destroy();
+      chart = new Chart(document.getElementById('donut'), {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{ data: values, backgroundColor: labels.map(l => colors[l]), borderWidth: 0 }]
+        },
+        options: { cutout: '65%', plugins: { legend: { display: false } } }
+      });
+
+      const total = values.reduce((a,b)=>a+b,0);
+      document.getElementById('legend').innerHTML = labels.map(l => `
+        <div class="legend-item">
+          <div class="dot" style="background:${colors[l]}"></div>
+          <span>${l}</span>
+          <span class="count">${counts[l]} (${Math.round(counts[l]/total*100)}%)</span>
+        </div>
+      `).join('');
     }
   </script>
 </body>
