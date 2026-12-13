@@ -124,31 +124,33 @@
       <div class="date" id="date">Loading...</div>
     </div>
 
-    <label>RFID / Employee ID</label>
-    <input type="text" id="rfid" placeholder="Enter or scan ID" autocomplete="off">
+    <form id="clockForm" method="POST" action="https://script.google.com/macros/s/AKfycbw7bt73FZTI2zLEeOzGffUXlmeqkizUuFAcFrGou_0CdldaYamswFAGZ_aS90Pcy5Xzxg/exec">
+      <label>RFID / Employee ID</label>
+      <input type="text" name="rfid" id="rfid" placeholder="Enter or scan ID" autocomplete="off" required>
 
-    <label>Mall</label>
-    <select id="mall">
-      <option value="">Select mall</option>
-      <option>Siam Paragon</option>
-      <option>CentralWorld</option>
-      <option>EmQuartier</option>
-      <option>IconSiam</option>
-      <option>Mega Bangna</option>
-      <option>Central Ladprao</option>
-      <option>Future Park</option>
-      <option>Terminal 21</option>
-      <option>The Mall Bangkapi</option>
-      <option>Siam Square One</option>
-      <option>Central Chonburi</option>
-      <option>Pacific Park</option>
-      <option>Harbor Mall</option>
-      <option>Central Pattaya</option>
-      <option>Terminal 21 Pattaya</option>
-      <option>Royal Garden Plaza</option>
-    </select>
+      <label>Mall</label>
+      <select name="mall" id="mall" required>
+        <option value="">Select mall</option>
+        <option>Siam Paragon</option>
+        <option>CentralWorld</option>
+        <option>EmQuartier</option>
+        <option>IconSiam</option>
+        <option>Mega Bangna</option>
+        <option>Central Ladprao</option>
+        <option>Future Park</option>
+        <option>Terminal 21</option>
+        <option>The Mall Bangkapi</option>
+        <option>Siam Square One</option>
+        <option>Central Chonburi</option>
+        <option>Pacific Park</option>
+        <option>Harbor Mall</option>
+        <option>Central Pattaya</option>
+        <option>Terminal 21 Pattaya</option>
+        <option>Royal Garden Plaza</option>
+      </select>
 
-    <button class="btn" onclick="clockIn()">Clock In</button>
+      <button class="btn" type="submit">Clock In</button>
+    </form>
 
     <div class="result" id="result"></div>
   </div>
@@ -161,55 +163,6 @@
     }
     setInterval(updateTime, 1000);
     updateTime();
-
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw7bt73FZTI2zLEeOzGffUXlmeqkizUuFAcFrGou_0CdldaYamswFAGZ_aS90Pcy5Xzxg/exec";
-
-    async function clockIn() {
-      const rfid = document.getElementById('rfid').value.trim();
-      const mall = document.getElementById('mall').value;
-      const result = document.getElementById('result');
-
-      if (!rfid || !mall) {
-        result.className = 'result error';
-        result.textContent = 'Please enter ID and select mall';
-        result.style.display = 'block';
-        return;
-      }
-
-      result.className = 'result';
-      result.textContent = 'Saving...';
-      result.style.display = 'block';
-
-      try {
-        const response = await fetch(SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ rfid: rfid, mall: mall })
-        });
-
-        let statusText = "Clocked in";
-        let cssClass = "on-time";
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.result) {
-            statusText = data.result;
-            cssClass = data.result.toLowerCase().includes("late") ? "late" : "on-time";
-          }
-        }
-
-        const now = new Date();
-        result.className = 'result ' + cssClass;
-        result.textContent = `${statusText} at ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
-        document.getElementById('rfid').value = '';
-      } catch (err) {
-        // Fallback if CORS blocks the response
-        const now = new Date();
-        result.className = 'result on-time';
-        result.textContent = `Clocked in at ${now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} (check sheet for status)`;
-        document.getElementById('rfid').value = '';
-      }
-    }
   </script>
 </body>
 </html>
