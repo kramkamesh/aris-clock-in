@@ -45,6 +45,9 @@
     .clock-btn { width: 100%; background: var(--aris); color: white; border: none; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: 600; margin-top: 8px; cursor: pointer; }
     .result-msg { margin-top: 16px; padding: 14px; border-radius: 12px; text-align: center; display: none; font-weight: 500; }
     .schedule-card { background: white; margin: 16px; border-radius: 16px; padding: 16px; }
+    .view-toggle { display: flex; background: #f0f0f0; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+    .view-toggle button { flex: 1; border: none; background: none; padding: 8px; border-radius: 8px; font-weight: 500; color: #666; cursor: pointer; }
+    .view-toggle button.active { background: var(--aris); color: white; }
     .week-nav { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 16px; }
     .week-nav button { background: none; border: 1px solid #ddd; border-radius: 8px; width: 36px; height: 36px; font-size: 18px; color: var(--aris); cursor: pointer; }
     .week-label { font-weight: 600; color: var(--aris); font-size: 16px; }
@@ -53,6 +56,11 @@
     .shift-info { flex: 1; }
     .shift-info strong { display: block; font-size: 15px; }
     .shift-info small { color: #666; font-size: 13px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-day { padding: 8px 2px; font-size: 12px; border-radius: 8px; }
+    .cal-day.has-shift { background: #e8eaf6; color: var(--aris); font-weight: 600; }
+    .cal-day.off { color: #bbb; }
+    .cal-header { font-size: 11px; color: #888; padding: 4px; }
   </style>
 </head>
 <body>
@@ -108,12 +116,16 @@
   <div id="schedule" class="page">
     <div class="dash-header"><button class="back" onclick="showPage('home')">←</button><h2>My Schedule</h2><div></div></div>
     <div class="schedule-card">
-      <div class="week-nav">
-        <button onclick="changeWeek(-1)">‹</button>
-        <div class="week-label" id="weekLabel">This Week</div>
-        <button onclick="changeWeek(1)">›</button>
+      <div class="view-toggle">
+        <button id="btnWeek" class="active" onclick="setView('week')">Weekly</button>
+        <button id="btnMonth" onclick="setView('month')">Monthly</button>
       </div>
-      <div id="scheduleList"></div>
+      <div class="week-nav">
+        <button onclick="changePeriod(-1)">‹</button>
+        <div class="week-label" id="periodLabel">This Week</div>
+        <button onclick="changePeriod(1)">›</button>
+      </div>
+      <div id="scheduleContent"></div>
     </div>
   </div>
   <div id="leave" class="page">
@@ -187,38 +199,64 @@
       document.getElementById('rfidInput').value = '';
     }
 
-    let currentWeekOffset = 0;
+    let currentOffset = 0;
+    let currentView = 'week';
 
-    function changeWeek(dir) {
-      currentWeekOffset += dir;
+    function setView(view) {
+      currentView = view;
+      document.getElementById('btnWeek').classList.toggle('active', view === 'week');
+      document.getElementById('btnMonth').classList.toggle('active', view === 'month');
+      renderSchedule();
+    }
+
+    function changePeriod(dir) {
+      currentOffset += dir;
       renderSchedule();
     }
 
     function renderSchedule() {
-      const sampleShifts = [
-        { day: 'Mon', mall: 'Siam Paragon', time: '10:00 – 18:00' },
-        { day: 'Tue', mall: 'Siam Paragon', time: '10:00 – 18:00' },
-        { day: 'Wed', mall: 'IconSiam', time: '11:00 – 19:00' },
-        { day: 'Thu', mall: 'Siam Paragon', time: '10:00 – 18:00' },
-        { day: 'Fri', mall: 'EmQuartier', time: '12:00 – 20:00' },
-        { day: 'Sat', mall: 'Off', time: '' },
-        { day: 'Sun', mall: 'Off', time: '' }
-      ];
+      const sampleShifts = {
+        Mon: { mall: 'Siam Paragon', time: '10:00 – 18:00' },
+        Tue: { mall: 'Siam Paragon', time: '10:00 – 18:00' },
+        Wed: { mall: 'IconSiam', time: '11:00 – 19:00' },
+        Thu: { mall: 'Siam Paragon', time: '10:00 – 18:00' },
+        Fri: { mall: 'EmQuartier', time: '12:00 – 20:00' },
+        Sat: { mall: 'Off', time: '' },
+        Sun: { mall: 'Off', time: '' }
+      };
+      const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
       const now = new Date();
-      const weekStart = new Date(now);
-      weekStart.setDate(now.getDate() - now.getDay() + 1 + (currentWeekOffset * 7));
-      document.getElementById('weekLabel').textContent = currentWeekOffset === 0 ? 'This Week' : 
-        weekStart.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' Week';
 
-      document.getElementById('scheduleList').innerHTML = sampleShifts.map(s => `
-        <div class="shift-item">
-          <div class="shift-day">${s.day}</div>
-          <div class="shift-info">
-            <strong>${s.mall}</strong>
-            ${s.time ? '<small>' + s.time + '</small>' : ''}
-          </div>
-        </div>
-      `).join('');
+      if (currentView === 'week') {
+        document.getElementById('periodLabel').textContent = currentOffset === 0 ? 'This Week' : 'Week ' + (currentOffset > 0 ? '+' : '') + currentOffset;
+        document.getElementById('scheduleContent').innerHTML = days.map(d => {
+          const s = sampleShifts[d];
+          return `<div class="shift-item">
+            <div class="shift-day">${d}</div>
+            <div class="shift-info">
+              <strong>${s.mall}</strong>
+              ${s.time ? '<small>' + s.time + '</small>' : ''}
+            </div>
+          </div>`;
+        }).join('');
+      } else {
+        const year = now.getFullYear();
+        const month = now.getMonth() + currentOffset;
+        const first = new Date(year, month, 1);
+        const last = new Date(year, month + 1, 0);
+        document.getElementById('periodLabel').textContent = first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        let html = '<div class="calendar-grid">';
+        ['M','T','W','T','F','S','S'].forEach(d => html += `<div class="cal-header">${d}</div>`);
+        const startDay = (first.getDay() + 6) % 7;
+        for (let i = 0; i < startDay; i++) html += '<div></div>';
+        for (let d = 1; d <= last.getDate(); d++) {
+          const dayName = days[(startDay + d - 1) % 7];
+          const has = sampleShifts[dayName] && sampleShifts[dayName].mall !== 'Off';
+          html += `<div class="cal-day ${has ? 'has-shift' : 'off'}">${d}</div>`;
+        }
+        html += '</div>';
+        document.getElementById('scheduleContent').innerHTML = html;
+      }
     }
 
     function showPage(id) {
