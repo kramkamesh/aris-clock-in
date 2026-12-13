@@ -292,12 +292,28 @@
         result.textContent = 'Please enter ID and select mall';
         return;
       }
-      const now = new Date();
       result.style.display = 'block';
-      result.style.background = '#e8f5e9';
-      result.style.color = '#2e7d32';
-      result.textContent = 'Clocked in at ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('rfidInput').value = '';
+      result.style.background = '#fff3e0';
+      result.style.color = '#e65100';
+      result.textContent = 'Sending...';
+
+      const CLOCK_URL = "https://script.google.com/macros/s/AKfycbxXv7hsTsJ3I9AGCdkA9xa8zz0Cxfi7b8pVUOpRcLT6GLOYf4n9K8gTWmaYkYN25MMz3w/exec";
+      fetch(CLOCK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rfid: rfid, mall: mall })
+      }).then(() => {
+        const now = new Date();
+        result.style.background = '#e8f5e9';
+        result.style.color = '#2e7d32';
+        result.textContent = 'Clocked in at ' + now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('rfidInput').value = '';
+      }).catch(() => {
+        result.style.background = '#ffebee';
+        result.style.color = '#c62828';
+        result.textContent = 'Failed to send. Try again.';
+      });
     }
 
     let currentOffset = 0;
